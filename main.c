@@ -53,7 +53,6 @@ void symmetric_report(const Relation *r);
 /* ===== PART 3 : transitive closure (Warshall)  -  by Fatima ===== */
 Relation transitive_closure(const Relation *r, int trace, int stepmode);
 void transitive_report(const Relation *r, int stepmode);
-
 /* ===== PART 4 : verification and testing  -  by Mishuli ===== */
 int  is_reflexive(const Relation *r);
 int  is_symmetric(const Relation *r);
@@ -423,7 +422,6 @@ void transitive_report(const Relation *r, int stepmode) {
     print_matrix(&c, "Final matrix (green = added overall):", r);
     printf("  |R| = %d   ->   |t(R)| = %d\n", count_pairs(r), count_pairs(&c));
 }
-
 /* ======================================================================== */
 /*  PART 4 : verification and testing            -   by Mishuli */
 /* ======================================================================== */

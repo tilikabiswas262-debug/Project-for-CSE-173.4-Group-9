@@ -575,6 +575,26 @@ typedef struct {
     int er, es, et;          /* expected |r(R)|, |s(R)|, |t(R)| */
 } Case;
 
+/* UPGRADE: many random relations are checked with verify_closures.
+ * Warshall and the matrix-power method are two DIFFERENT algorithms,
+ * so if they agree on hundreds of random inputs we can trust the code.
+ * srand with a fixed seed -> same result every run. */
+/* @author Mishuli */
+static int random_tests(int rounds) {
+    int failed = 0;
+    srand(173);
+    for (int t = 0; t < rounds; t++) {
+        Relation r;
+        rel_init(&r, 1 + rand() % MAX);
+        int density = 1 + rand() % 40;                 /* 1% .. 40% ones */
+        for (int i = 0; i < r.n; i++)
+            for (int j = 0; j < r.n; j++)
+                r.m[i][j] = (rand() % 100) < density;
+        if (verify_closures(&r, 1) != 0) failed++;
+    }
+    return failed;
+}
+
 /* @author Mishuli */
 int run_self_tests(void) {
     static const Case cases[] = {
@@ -586,12 +606,18 @@ int run_self_tests(void) {
         { "Star 1->2, 1->3, 1->4",   4, 3, 0, {{1,2},{1,3},{1,4}}, 7, 6, 3 },
         { "Two-way link 1<->2, 2->3",3, 3, 0, {{1,2},{2,1},{2,3}}, 6, 4, 6 },
         { "Long chain (n=12)",      12, 0, 1, {{0,0}}, 23, 22, 66 },
+        /* new edge cases */
+        { "Single element, empty",   1, 0, 0, {{0,0}}, 1, 0, 0 },
+        { "Single self-loop",        1, 1, 0, {{1,1}}, 1, 1, 1 },
+        { "Two-way pair 1<->2",      2, 2, 0, {{1,2},{2,1}}, 4, 2, 4 },
+        { "Loop + edge 1->1, 1->2",  2, 2, 0, {{1,1},{1,2}}, 3, 3, 2 },
     };
-    int total = (int)(sizeof cases / sizeof cases[0]), failed = 0;
+    const int rounds = 300;
+    int total = (int)(sizeof cases / sizeof cases[0]) + 1, failed = 0;   /* +1 = random test */
 
     title("BUILT-IN TEST SUITE");
     printf("  %-27s %-9s %-9s %-9s %s\n", "Test", "|r(R)|", "|s(R)|", "|t(R)|", "Result");
-    for (int t = 0; t < total; t++) {
+    for (int t = 0; t < total - 1; t++) {
         const Case *c = &cases[t];
         Relation r;
         rel_init(&r, c->n);
@@ -607,6 +633,12 @@ int run_self_tests(void) {
                ga, c->er, gb, c->es, gd, c->et, ok ? GRN : RED, ok ? "PASS" : "FAIL", RST);
     }
     printf("\n  (each cell shows  got/expected )\n");
+
+    int rf = random_tests(rounds);
+    if (rf) failed++;
+    printf("  %-27s %d random relations, %d failed   %s%s%s\n", "Random cross-check:", rounds, rf,
+           rf ? RED : GRN, rf ? "FAIL" : "PASS", RST);
+
     printf("  %d of %d tests passed.\n", total - failed, total);
     return failed;
 }

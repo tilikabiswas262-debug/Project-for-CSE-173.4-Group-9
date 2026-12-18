@@ -425,7 +425,7 @@ void transitive_report(const Relation *r, int stepmode) {
 }
 
 /* ======================================================================== */
-/*  PART 4 : verification and testing            -   by Mishuli */
+/*  PART 4 : verification and testing            -   by Alima */
 /* ======================================================================== */
 /*
  * PART 4 : verification and testing
@@ -438,14 +438,14 @@ void transitive_report(const Relation *r, int stepmode) {
  */
 
 /* ---------- property tests ---------- */
-/* @author Mishuli */
+/* @author Alima */
 int is_reflexive(const Relation *r) {
     for (int i = 0; i < r->n; i++)
         if (!r->m[i][i]) return 0;
     return 1;
 }
 
-/* @author Mishuli */
+/* @author Alima */
 int is_symmetric(const Relation *r) {
     for (int i = 0; i < r->n; i++)
         for (int j = 0; j < r->n; j++)
@@ -453,7 +453,7 @@ int is_symmetric(const Relation *r) {
     return 1;
 }
 
-/* @author Mishuli */
+/* @author Alima */
 int is_transitive(const Relation *r) {
     for (int i = 0; i < r->n; i++)
         for (int k = 0; k < r->n; k++)
@@ -463,12 +463,12 @@ int is_transitive(const Relation *r) {
     return 1;
 }
 
-/* @author Mishuli */
+/* @author Alima */
 static void cell(int ok) {
     printf("%s%-11s%s", ok ? GRN : DIM, ok ? "YES" : "no", RST);
 }
 
-/* @author Mishuli */
+/* @author Alima */
 void property_table(const Relation *r) {
     Relation a = reflexive_closure(r);
     Relation b = symmetric_closure(r);
@@ -486,7 +486,7 @@ void property_table(const Relation *r) {
 }
 
 /* ---------- independent method: boolean matrix powers ---------- */
-/* @author Mishuli */
+/* @author Alima */
 static Relation compose(const Relation *a, const Relation *b) {
     Relation c;
     rel_init(&c, a->n);
@@ -499,7 +499,7 @@ static Relation compose(const Relation *a, const Relation *b) {
 }
 
 /* t(R) = R U R^2 U ... U R^n */
-/* @author Mishuli */
+/* @author Alima */
 Relation transitive_closure_by_powers(const Relation *r) {
     Relation result = *r, power = *r;
     for (int k = 2; k <= r->n; k++) {
@@ -511,7 +511,7 @@ Relation transitive_closure_by_powers(const Relation *r) {
     return result;
 }
 
-/* @author Mishuli */
+/* @author Alima */
 static int equal(const Relation *a, const Relation *b) {
     for (int i = 0; i < a->n; i++)
         for (int j = 0; j < a->n; j++)
@@ -520,7 +520,7 @@ static int equal(const Relation *a, const Relation *b) {
 }
 
 /* every pair of `small` is also in `big` */
-/* @author Mishuli */
+/* @author Alima */
 static int contains(const Relation *big, const Relation *small) {
     for (int i = 0; i < big->n; i++)
         for (int j = 0; j < big->n; j++)
@@ -529,14 +529,14 @@ static int contains(const Relation *big, const Relation *small) {
 }
 
 /* ---------- self-check ---------- */
-/* @author Mishuli */
+/* @author Alima */
 static int check(int quiet, const char *label, int ok) {
     if (!quiet) printf("  %s%s%s  %s\n", ok ? GRN : RED, ok ? "[PASS]" : "[FAIL]", RST, label);
     return ok ? 0 : 1;
 }
 
 /* returns the number of failed checks */
-/* @author Mishuli */
+/* @author Alima */
 int verify_closures(const Relation *r, int quiet) {
     int fails = 0;
     Relation rc = reflexive_closure(r);
@@ -579,7 +579,7 @@ typedef struct {
  * Warshall and the matrix-power method are two DIFFERENT algorithms,
  * so if they agree on hundreds of random inputs we can trust the code.
  * srand with a fixed seed -> same result every run. */
-/* @author Mishuli */
+/* @author Alima */
 static int random_tests(int rounds) {
     int failed = 0;
     srand(173);
@@ -595,7 +595,7 @@ static int random_tests(int rounds) {
     return failed;
 }
 
-/* @author Mishuli */
+/* @author Alima */
 int run_self_tests(void) {
     static const Case cases[] = {
         { "Chain 1->2->3->4",        4, 3, 0, {{1,2},{2,3},{3,4}}, 7, 6, 6 },
